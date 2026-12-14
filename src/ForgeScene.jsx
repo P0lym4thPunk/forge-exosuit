@@ -34,8 +34,8 @@ function Environment({onPick,carried}){return <group>
  {/* workshop bays */}
  {[-1,1].map(s=><group key={s}><Block p={[s*7,1.6,-1]} s={[.4,3.2,7]} c="#4b5851"/><Block p={[s*7,3.35,-1]} s={[.6,.2,7]} c={C.orange}/><Block p={[s*7,1.4,2.5]} s={[.55,2.8,.25]} c={C.ink}/></group>)}
  {/* workbench and stacked materials */}
- <Block p={[-4,.65,-1.5]} s={[2.6,.18,1.3]} c="#66746b"/>{[-1,1].map(x=><Block key={x} p={[-4+x*1.05,.3,-1.5]} s={[.16,.7,.16]} c={C.ink}/>)
- <Crate position={[3,.02,-3]} color="#b97a4c" onPick={onPick}/><Crate position={[4,.02,-3]} color="#9eaa9b" onPick={onPick}/>
+ <Block p={[-4,.65,-1.5]} s={[2.6,.18,1.3]} c="#66746b"/>{[-1,1].map(x=><Block key={x} p={[-4+x*1.05,.3,-1.5]} s={[.16,.7,.16]} c={C.ink}/>)}
+ 
  <Block p={[4,.3,2]} s={[1.8,.6,1.2]} c="#515f57"/><Block p={[4,.64,2]} s={[1.9,.1,1.3]} c={C.orange}/>
  {/* lights and floor markings */}
  {[-3,0,3].map(x=><group key={x}><Block p={[x,.012,4]} s={[.06,.015,2]} c={C.orange}/></group>)}
