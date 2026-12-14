@@ -1,40 +1,49 @@
-# FORGE mechanical concept notes
+# FORGE — mechanical and experience concept
 
-These notes describe the visual design logic used by the browser prototype. They are not engineering specifications.
+These notes define the design direction for the browser prototype. They are not engineering specifications.
 
-## Design intent
+## Product intent
 
-FORGE is a heavy-duty, human-operated construction-assist concept. The visual language prioritises a readable support structure, visible joint and actuator concepts, modular end-effectors, serviceable outer panels, and a distinct operator envelope.
+FORGE is a human-operated, heavy-duty construction exosuit inside an interactive industrial test facility. It should feel like a playable mechanical system, not a product configurator or a generic robot viewer.
 
-## Current visual subassemblies
+## Visual identity
 
-- **Operator envelope:** a simplified mannequin provides a scale and clearance reference. It is not an ergonomic or anthropometric model.
-- **Hip/support frame:** a central cross-member concept that visually links the lower body and torso.
-- **Lower-limb modules:** separate thigh and shin groups with knee pivots, link rods, and foot plates.
-- **Torso module:** chest shell, central frame cues, and a rear backpack/power-pack concept.
-- **Upper-limb modules:** shoulder and elbow pivots, forearm shells, actuator-like linkages, and wrist coupling.
-- **Helmet/sensor module:** a separate upper assembly.
-- **Armor panels:** visually distinct covers that can be inspected separately from the frame.
-- **Tool modules:** gripper, breaker, and drill shapes attach at the right wrist interface.
+- Heavy industrial silhouette with a recognisable human scale.
+- Exposed structural frame and load path, articulated joints and visible actuator concepts.
+- Layered serviceable armour, compact head protection, reinforced boots and back-mounted power unit.
+- Graphite and dark steel structure, mineral/off-white armour, safety-orange service markings, restrained mint status lighting.
+- Designed wear, serial plates, fasteners, cable routing and industrial material variation.
+- Distinctive original FORGE visual language; references inform principles, not copied assets or exact designs.
 
-## Interaction model
+## Experience principles
 
-The assembly slider stages the visual groups in sequence: support frame, legs, torso, arms, helmet, and armor panels. The operator remains visible throughout. The exploded view offsets the subassemblies to make their grouping easier to inspect. The internal view emphasises frame and actuator-like elements.
+1. The 3D viewport is the product. Controls should be contextual overlays, not a dominant right-side settings panel.
+2. The user moves around the test bay with responsive third-person controls.
+3. The user can exit and re-enter the suit.
+4. Objects should communicate interactivity with visual cues and support pickup, carry and release interactions.
+5. Tool payloads are selected quickly and represented as mechanical modules.
+6. The environment should have clear zones, stations, work surfaces, loads and visual landmarks.
+7. A field guide should remain available on screen and teach controls without obscuring the viewport.
+8. On narrow touch devices, use large touch targets and request landscape orientation for the full experience.
 
-Three site zones can be selected: material handling, surface demolition, and core drilling. Selecting a zone also selects its associated tool module. This is a task-selection interaction only; the prototype does not yet execute the task or move the exosuit to the target.
+## Current interactions
 
-## Plausibility principles
+- WASD movement and Shift boost.
+- X toggles operator egress and suit re-entry.
+- E picks up or releases a nearby load.
+- Clicking a load can also initiate pickup.
+- Number keys 1–3 select the manipulator, breaker and drill concepts.
+- Touchscreen directional and action controls.
+- Camera orbit and zoom.
 
-1. Keep the primary load path legible: tool and arm loads should conceptually travel through the arm structure, shoulder frame, torso, hip frame, and legs rather than through decorative armour.
-2. Distinguish a joint hinge from a powered actuator and its linkage.
-3. Preserve operator range of motion, visibility, access, and emergency egress in future iterations.
-4. Treat tool changes as mechanical interfaces with alignment, retention, power, and data connections—not cosmetic hand swaps.
-5. Avoid implying that a single rigid gait suits every terrain, payload, or operator. Balance, compliant contact, and fall protection are substantial engineering problems.
-6. Separate service panels from structural members so maintenance access remains plausible.
-7. Treat all geometry as a communication aid until dimensions, loads, materials, mechanisms, and safety factors are supported by engineering analysis.
+## Tripo 3D
+
+The first custom FORGE exosuit asset has been generated with Tripo HD v3.5. The connected account currently lacks model-export entitlement, so no GLB has been added yet. The procedural suit remains in place as a fallback. The intended next pipeline is GLB export, asset inspection, optimisation, and staged integration. If Tripo can provide separated part assets later, those can support richer assembly and inspection states.
+
+## Performance approach
+
+Use broadly supported GPU-accelerated WebGL as the baseline, not WebGPU-only rendering. Keep device pixel ratio bounded, reduce shadow and texture cost on mobile, avoid unnecessary draw calls and heavy post-processing, and test on real devices. Mobile performance is a measured target, not a guarantee from choosing an API.
 
 ## Prototype limitations
 
-The current model uses stylised procedural geometry and simple joint rotations. The mannequin is not a fitted human model. The animation is not inverse kinematics or gait control. There is no collision detection, object manipulation, dynamic balance, actuator model, load calculation, finite-element analysis, hydraulic/electrical power model, thermal analysis, fall-protection design, or human-factors validation. The assembly sequence is a visual staging effect, not a real deployment procedure.
-
-Any physical design would require qualified mechanical, electrical, controls, occupational-safety, and human-factors engineering, followed by controlled testing.
+The current object interaction is simplified and not force-based physics. Character movement is a lightweight kinematic prototype, not a physically simulated powered gait. There is no inverse kinematics, collision-safe grasping, payload force calculation, dynamic balance, fall protection, actuator model, hydraulic/electrical power model, thermal analysis, or human-factors validation. All geometry and interactions are illustrative pending qualified engineering work.
