@@ -1,125 +1,76 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, Grid, OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 
-const C = { steel:'#596363', dark:'#20292a', edge:'#89918a', safety:'#d77a36', glow:'#9bd4c2', frame:'#394844', operator:'#b58d70' };
-
-function Box({ position=[0,0,0], scale=[1,1,1], color=C.steel, rotation=[0,0,0] }) {
-  return <mesh position={position} scale={scale} rotation={rotation} castShadow receiveShadow><boxGeometry/><meshStandardMaterial color={color} roughness={0.68} metalness={0.42}/></mesh>;
+const C={ink:'#17201f',steel:'#697873',light:'#b8b7a7',orange:'#e27a36',mint:'#9be0c4',yellow:'#e4bd58',floor:'#323c38'};
+function Mat({color,metalness=.45,roughness=.58,emissive,emissiveIntensity=0}){return <meshStandardMaterial color={color} metalness={metalness} roughness={roughness} emissive={emissive||'#000000'} emissiveIntensity={emissiveIntensity}/>;}
+function Block({p=[0,0,0],s=[1,1,1],c=C.steel,r=[0,0,0],metal=.45}){return <mesh position={p} scale={s} rotation={r} castShadow receiveShadow><boxGeometry/><Mat color={c} metalness={metal}/></mesh>}
+function Cylinder({a,b,r=.05,c=C.steel}){const d=new THREE.Vector3(...b).sub(new THREE.Vector3(...a));const ref=useRef();useEffect(()=>{if(ref.current){ref.current.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);ref.current.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());}},[]);return <mesh ref={ref} castShadow><cylinderGeometry args={[r,r,d.length(),10]}/><Mat color={c} metalness={.8} roughness={.3}/></mesh>}
+function Joint({p,r=.14}){return <group position={p}><mesh castShadow><cylinderGeometry args={[r,r,.17,16]}/><Mat color={C.ink} metalness={.85} roughness={.27}/></mesh><mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[r*.76,.025,7,18]}/><Mat color={C.orange} metalness={.7}/></mesh></group>}
+function Operator({onFoot=false}){return <group position={[0,0,0]} visible={onFoot}><mesh position={[0,1.05,0]} castShadow><capsuleGeometry args={[.2,.55,4,8]}/><Mat color="#d0a47f" metalness={0} roughness={.9}/></mesh><mesh position={[0,1.52,0]} castShadow><sphereGeometry args={[.18,12,10]}/><Mat color="#d0a47f" metalness={0}/></mesh><Block p={[0,1.12,.13]} s={[.38,.42,.16]} c="#35443e"/><Cylinder a={[-.12,.85,0]} b={[-.17,.22,.03]} r={.065} c="#d0a47f"/><Cylinder a={[.12,.85,0]} b={[.17,.22,.03]} r={.065} c="#d0a47f"/><Block p={[-.17,.1,.08]} s={[.18,.13,.34]} c={C.ink}/><Block p={[.17,.1,.08]} s={[.18,.13,.34]} c={C.ink}/></group>}
+function Suit({tool}){return <group>
+ <Block p={[0,2.55,-.12]} s={[1.08,1.05,.68]} c={C.ink}/><Block p={[0,2.62,.26]} s={[.72,.62,.16]} c={C.light}/><Block p={[0,2.7,.35]} s={[.34,.09,.035]} c={C.mint}/>
+ <Block p={[0,1.78,-.08]} s={[1.28,.3,.64]} c="#46564f"/><Block p={[0,3.14,-.08]} s={[1.58,.25,.76]} c={C.steel}/>
+ <Block p={[-.63,3.12,.1]} s={[.28,.33,.45]} c={C.orange}/><Block p={[.63,3.12,.1]} s={[.28,.33,.45]} c={C.orange}/>
+ <Block p={[0,3.57,.04]} s={[.58,.43,.55]} c={C.ink}/><Block p={[0,3.56,.33]} s={[.4,.17,.07]} c="#182526"/><Block p={[0,3.56,.38]} s={[.28,.035,.02]} c={C.mint}/>
+ {[-1,1].map((side)=><group key={side}>
+  <Joint p={[side*.87,3.05,0]} r={.22}/><Block p={[side*1.02,2.72,0]} s={[.42,.64,.52]} c={C.steel}/><Block p={[side*1.02,2.7,.28]} s={[.25,.35,.07]} c={C.orange}/><Cylinder a={[side*.92,2.95,-.24]} b={[side*1.08,2.35,-.2]} r={.075} c={C.light}/><Joint p={[side*1.02,2.31,0]} r={.16}/><Block p={[side*1.02,1.95,0]} s={[.36,.68,.42]} c={C.ink}/><Block p={[side*1.02,1.94,.23]} s={[.24,.38,.08]} c={C.light}/><Cylinder a={[side*.86,2.18,-.18]} b={[side*.88,1.72,-.18]} r={.06} c={C.orange}/>
+ </group>)}
+ {[-1,1].map((side)=><group key={side}>
+  <Joint p={[side*.43,1.67,0]} r={.2}/><Block p={[side*.45,1.28,0]} s={[.5,.72,.56]} c={C.steel}/><Block p={[side*.45,1.28,.3]} s={[.3,.42,.08]} c={C.orange}/><Joint p={[side*.45,.88,0]} r={.17}/><Block p={[side*.45,.48,0]} s={[.44,.76,.5]} c={C.ink}/><Block p={[side*.45,.48,.24]} s={[.26,.5,.07]} c={C.light}/><Cylinder a={[side*.29,.78,-.2]} b={[side*.29,.23,-.2]} r={.07} c={C.orange}/><Block p={[side*.45,.09,.16]} s={[.65,.2,.86]} c={C.ink}/>
+ </group>)}
+ <Block p={[0,2.3,-.53]} s={[.68,.72,.28]} c="#34413d"/><Block p={[0,2.3,-.7]} s={[.4,.45,.08]} c={C.orange}/>
+ <group position={[1.02,1.55,.02]}>
+ {tool==='grip'?<><Block p={[0,-.12,0]} s={[.28,.18,.28]} c={C.orange}/><Block p={[-.1,-.34,.06]} s={[.07,.35,.1]} c={C.light}/><Block p={[.1,-.34,.06]} s={[.07,.35,.1]} c={C.light}/></>:tool==='breaker'?<><Block p={[0,-.15,0]} s={[.38,.34,.4]} c={C.orange}/><Cylinder a={[0,-.25,.03]} b={[0,-.72,.03]} r={.09} c={C.light}/></>:<><Block p={[0,-.1,0]} s={[.36,.28,.36]} c={C.ink}/><mesh position={[0,-.42,.04]}><cylinderGeometry args={[.12,.035,.58,12]}/><Mat color={C.light}/></mesh></>}
+ </group>
+ </group>}
+function Crate({position,color=C.yellow,onPick,carried=false}){const ref=useRef();return <group ref={ref} position={position} onClick={onPick}><Block p={[0,.34,0]} s={[.7,.68,.7]} c={color} metal={.12}/><Block p={[0,.35,.36]} s={[.58,.06,.025]} c="#39433d" metal={.25}/><Block p={[-.36,.35,0]} s={[.025,.62,.66]} c="#39433d" metal={.25}/><Block p={[.36,.35,0]} s={[.025,.62,.66]} c="#39433d" metal={.25}/><Block p={[0,.69,0]} s={[.74,.04,.74]} c="#28322e"/><mesh position={[0,.73,0]}><torusGeometry args={[.12,.018,6,16]}/><Mat color={C.orange} emissive={C.orange} emissiveIntensity={.3}/></mesh></group>}
+function Environment({onPick,carried}){return <group>
+ <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.13,0]} receiveShadow><planeGeometry args={[80,80]}/><Mat color={C.floor} metalness={.15} roughness={.95}/></mesh>
+ <Grid position={[0,-.12,0]} args={[50,50]} cellSize={1} cellThickness={.4} cellColor="#62716a" sectionSize={5} sectionThickness={1} sectionColor="#a17b53" fadeDistance={32} infiniteGrid/>
+ {/* gantry */}
+ {[-6,6].map(x=><group key={x}><Block p={[x,2.8,-5]} s={[.28,5.6,.32]} c="#48544e"/><Block p={[x,5.55,-5]} s={[.5,.3,.5]} c={C.orange}/></group>)}<Block p={[0,5.5,-5]} s={[12,.32,.38]} c={C.ink}/><Block p={[0,5.28,-5]} s={[.18,.16,.7]} c={C.orange}/>
+ {/* workshop bays */}
+ {[-1,1].map(s=><group key={s}><Block p={[s*7,1.6,-1]} s={[.4,3.2,7]} c="#4b5851"/><Block p={[s*7,3.35,-1]} s={[.6,.2,7]} c={C.orange}/><Block p={[s*7,1.4,2.5]} s={[.55,2.8,.25]} c={C.ink}/></group>)}
+ {/* workbench and stacked materials */}
+ <Block p={[-4,.65,-1.5]} s={[2.6,.18,1.3]} c="#66746b"/>{[-1,1].map(x=><Block key={x} p={[-4+x*1.05,.3,-1.5]} s={[.16,.7,.16]} c={C.ink}/>)}<Crate position={[-4,.02,-1.5]} onPick={onPick}/>
+ <Crate position={[3,.02,-3]} color="#b97a4c" onPick={onPick}/><Crate position={[4,.02,-3]} color="#9eaa9b" onPick={onPick}/>
+ <Block p={[4,.3,2]} s={[1.8,.6,1.2]} c="#515f57"/><Block p={[4,.64,2]} s={[1.9,.1,1.3]} c={C.orange}/>
+ {/* lights and floor markings */}
+ {[-3,0,3].map(x=><group key={x}><Block p={[x,.012,4]} s={[.06,.015,2]} c={C.orange}/></group>)}
+ </group>}
+function Controls({player,carrying,onMessage,onExit}){const keys=useRef({});const playerRef=useRef(player);playerRef.current=player;const suitRef=useRef();const crateRef=useRef();const controls=useRef();const speed=useRef(0);
+ const [tool,setTool]=useState('grip');const [onFoot,setOnFoot]=useState(false);const [held,setHeld]=useState(false);const [near,setNear]=useState(false);const [coords,setCoords]=useState([0,0]);
+ useEffect(()=>{const down=e=>{if(['w','a','s','d','W','A','S','D','Shift',' ','e','E','x','X','1','2','3'].includes(e.key)){if(e.target?.tagName!=='INPUT')e.preventDefault();keys.current[e.key.toLowerCase()]=true;}};const up=e=>{keys.current[e.key.toLowerCase()]=false;};window.addEventListener('keydown',down);window.addEventListener('keyup',up);const blur=()=>keys.current={};window.addEventListener('blur',blur);return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur)}},[]);
+ const cratePositions=useMemo(()=>[[-4,0,-1.5],[3,0,-3],[4,0,-3]],[]);
+ const action=()=>{if(held){setHeld(false);onMessage('LOAD RELEASED');return;}const p=playerRef.current;let best=Infinity;cratePositions.forEach(q=>{const d=Math.hypot(p.x-q[0],p.z-q[2]);best=Math.min(best,d)});if(best<3.4){setHeld(true);onMessage('LOAD SECURED · 12 KG CONCEPT PAYLOAD');}else onMessage('MOVE CLOSER TO A LOAD');};
+ useFrame((state,dt)=>{const k=keys.current;let x=(k.d?1:0)-(k.a?1:0),z=(k.s?1:0)-(k.w?1:0);const moving=x||z;const boost=k.shift?2.7:1;const pace=(onFoot?2.6:4.8)*boost;
+ if(moving){const l=Math.hypot(x,z);x/=l;z/=l;playerRef.current.x+=x*pace*dt;playerRef.current.z+=z*pace*dt;playerRef.current.x=THREE.MathUtils.clamp(playerRef.current.x,-5.4,5.4);playerRef.current.z=THREE.MathUtils.clamp(playerRef.current.z,-4.4,5.5);if(suitRef.current)suitRef.current.rotation.y=Math.atan2(x,z);}
+ if(suitRef.current){suitRef.current.position.x=playerRef.current.x;suitRef.current.position.z=playerRef.current.z;}
+ const cp=cratePositions.map(q=>Math.hypot(playerRef.current.x-q[0],playerRef.current.z-q[2]));setNear(cp.some(d=>d<3.4));
+ if(held&&crateRef.current){crateRef.current.position.set(playerRef.current.x+Math.sin(suitRef.current?.rotation.y||0)*.9,.95,playerRef.current.z+.85);}
+ if(controls.current){const target=new THREE.Vector3(playerRef.current.x,1.65,playerRef.current.z);const delta=target.sub(controls.current.target);controls.current.target.add(delta.multiplyScalar(1-Math.exp(-dt*4)));state.camera.position.add(delta);}
+ if(k.e){k.e=false;action();}if(k.x){k.x=false;setOnFoot(v=>!v);onExit(!onFoot);onMessage(onFoot?'EXOSUIT LINK RESTORED':'OPERATOR EGRESS · SUIT PARKED');}if(k['1']){k['1']=false;setTool('grip');onMessage('MANIPULATOR ATTACHED');}if(k['2']){k['2']=false;setTool('breaker');onMessage('BREAKER MODULE ATTACHED');}if(k['3']){k['3']=false;setTool('drill');onMessage('CORE DRILL ATTACHED');}
+ if(suitRef.current){suitRef.current.visible=!onFoot;}
+ if(crateRef.current&&!held)crateRef.current.position.set(3,.02,-3);
+ setCoords([playerRef.current.x,playerRef.current.z]);
+ });
+ const [picked,setPicked]=useState(false);
+ return <><group ref={suitRef}><Suit tool={tool}/></group><Operator onFoot={onFoot}/><Environment onPick={()=>{setHeld(true);onMessage('LOAD SECURED');}}/><group ref={crateRef} position={[3,.02,-3]} visible={held}><Block p={[0,.34,0]} s={[.7,.68,.7]} c={C.yellow}/><Block p={[0,.69,0]} s={[.74,.04,.74]} c={C.ink}/></group><PerspectiveCamera makeDefault position={[8,5,10]} fov={48}/><OrbitControls ref={controls} target={[0,1.6,0]} enableDamping dampingFactor={.09} minDistance={5} maxDistance={16} maxPolarAngle={Math.PI/2.05}/><EnvironmentLights/><ContactShadows position={[0,-.12,0]} opacity={.35} scale={18} blur={2.8} far={6}/></>
 }
-function Joint({ position, radius = .15 }) {
-  return <group position={position}><mesh castShadow><sphereGeometry args={[radius,16,12]}/><meshStandardMaterial color={C.dark} metalness={.78} roughness={.3}/></mesh><mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[radius*.72,.035,8,18]}/><meshStandardMaterial color={C.safety} metalness={.65}/></mesh></group>;
-}
-function Rod({ a,b,radius = .04,color='#aab2a9' }) {
-  const d = new THREE.Vector3(...b).sub(new THREE.Vector3(...a));
-  const ref = useRef();
-  useEffect(()=>{ if(ref.current){ref.current.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);ref.current.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());}},[]);
-  return <mesh ref={ref} castShadow><cylinderGeometry args={[radius,radius,d.length(),10]}/><meshStandardMaterial color={color} metalness={.82} roughness={.28}/></mesh>;
-}
-function Actuator({ a,b,radius = .075 }) {
-  return <group><Rod a={a} b={b} radius={radius} color={C.dark}/><Rod a={a.map((v,i)=>v+(b[i]-v)*.22)} b={a.map((v,i)=>v+(b[i]-v)*.78)} radius={radius*.52} color={C.edge}/><Joint position={a} radius={radius*1.25}/><Joint position={b} radius={radius*1.25}/></group>;
-}
-function Part({ children, target, threshold, assembly, exploded=false, spread=[0,0,0] }) {
-  const ref=useRef();
-  useFrame((_,dt)=>{
-    if(!ref.current)return;
-    const active=THREE.MathUtils.clamp((assembly-threshold)/13,0,1);
-    const dest=new THREE.Vector3(target[0]+(exploded?spread[0]:0),target[1]+(exploded?spread[1]:0)+(1-active)*.9,target[2]+(exploded?spread[2]:0));
-    ref.current.position.lerp(dest,1-Math.exp(-dt*7));
-    ref.current.scale.setScalar(THREE.MathUtils.lerp(.01,1,active));
-  });
-  return <group ref={ref} position={[target[0],target[1]+.9,target[2]]}>{children}</group>;
-}
-function Operator() {
-  return <group position={[0,0,0]}>
-    <mesh position={[0,2.05,0]} castShadow><capsuleGeometry args={[.24,.78,5,10]}/><meshStandardMaterial color={C.operator} roughness={.9}/></mesh>
-    <mesh position={[0,2.68,.02]} castShadow><sphereGeometry args={[.22,16,12]}/><meshStandardMaterial color={C.operator}/></mesh>
-    <Box position={[0,2.08,.23]} scale={[.32,.38,.035]} color="#34413d"/>
-    <Rod a={[-.12,1.72,.02]} b={[-.15,1.12,.08]} radius={.095} color="#35413d"/>
-    <Rod a={[.12,1.72,.02]} b={[.15,1.12,.08]} radius={.095} color="#35413d"/>
-    <Rod a={[-.13,2.34,0]} b={[-.36,1.95,.08]} radius={.075} color={C.operator}/>
-    <Rod a={[.13,2.34,0]} b={[.36,1.95,.08]} radius={.075} color={C.operator}/>
-    <Box position={[-.15,.72,.08]} scale={[.2,.12,.36]} color="#27332f"/><Box position={[.15,.72,.08]} scale={[.2,.12,.36]} color="#27332f"/>
-  </group>;
-}
-function LegAssembly({ side, motion }) {
-  const thigh=useRef(), shin=useRef();
-  useFrame(({clock})=>{const a=motion==='walk'?Math.sin(clock.elapsedTime*2.5+(side==='L'?0:Math.PI))*.22:0;if(thigh.current)thigh.current.rotation.x=a;if(shin.current)shin.current.rotation.x=Math.max(0,-a)*.8;});
-  const x=side==='L'?.48:-.48;
-  return <group position={[x,1.78,0]}>
-    <Joint position={[0,0,0]} radius={.22}/>
-    <group ref={thigh}><Box position={[0,-.38,0]} scale={[.54,.86,.62]}/><Box position={[0,-.37,.32]} scale={[.3,.42,.09]} color={C.safety}/><Actuator a={[.2,-.12,-.22]} b={[.2,-.68,-.22]} radius={.055}/></group>
-    <Joint position={[0,-.84,0]} radius={.19}/>
-    <group ref={shin}><Box position={[0,-1.25,0]} scale={[.48,.78,.56]} color={C.edge}/><Actuator a={[-.2,-.92,-.2]} b={[-.2,-1.55,-.2]} radius={.05}/><Box position={[0,-1.72,.18]} scale={[.66,.28,.92]} color={C.dark}/><Box position={[0,-1.56,.62]} scale={[.52,.08,.12]} color={C.safety}/></group>
-  </group>;
-}
-function ArmAssembly({ side, tool, motion }) {
-  const ref=useRef(); const x=side==='L'?-.9:.9;
-  useFrame(({clock})=>{if(ref.current)ref.current.rotation.x=motion==='walk'?Math.sin(clock.elapsedTime*2.5+(side==='L'?Math.PI:0))*.12:0;});
-  return <group position={[x,2.92,0]} ref={ref}>
-    <Joint position={[0,0,0]} radius={.24}/>
-    <Box position={[0,-.3,0]} scale={[.52,.68,.58]}/><Box position={[0,-.3,.31]} scale={[.3,.35,.1]} color={C.safety}/>
-    <Joint position={[0,-.68,0]} radius={.17}/><Actuator a={[-.22,-.42,-.2]} b={[-.22,-.96,-.2]} radius={.055}/>
-    <Box position={[0,-1.04,0]} scale={[.46,.7,.5]} color={C.edge}/><Joint position={[0,-1.43,0]} radius={.15}/>
-    <Box position={[0,-1.62,.02]} scale={[.38,.25,.38]} color={C.dark}/>
-    {side==='R'&&<group position={[0,-1.82,.04]}>
-      <Box position={[0,0,0]} scale={[.34,.16,.34]} color={C.safety}/>
-      {tool==='grip'&&<><Box position={[-.13,-.2,.05]} scale={[.075,.34,.1]} color={C.edge}/><Box position={[.13,-.2,.05]} scale={[.075,.34,.1]} color={C.edge}/></>}
-      {tool==='breaker'&&<><Box position={[0,-.18,0]} scale={[.4,.38,.42]} color={C.safety}/><Rod a={[0,-.3,.04]} b={[0,-.8,.04]} radius={.085}/></>}
-      {tool==='drill'&&<><Box position={[0,-.13,0]} scale={[.4,.3,.4]} color={C.dark}/><mesh position={[0,-.48,.06]}><cylinderGeometry args={[.13,.04,.58,10]}/><meshStandardMaterial color={C.edge} metalness={.8}/></mesh></>}
-      <mesh position={[0,-.03,.22]}><torusGeometry args={[.17,.025,8,24]}/><meshStandardMaterial color={C.glow} emissive={C.glow} emissiveIntensity={.4}/></mesh>
-    </group>}
-  </group>;
-}
-function Suit({motion,view,tool,assembly}) {
-  const root=useRef(); const exploded=view==='exploded';
-  useFrame(({clock})=>{if(root.current){root.current.position.y=Math.abs(Math.sin(clock.elapsedTime*2.5))*(motion==='walk'?.035:0);}});
-  return <group ref={root}>
-    <Operator/>
-    <Part threshold={8} assembly={assembly} target={[0,0,0]} exploded={exploded} spread={[0,-.2,0]}>
-      <Box position={[0,1.75,-.03]} scale={[1.35,.28,.72]} color={C.frame}/>
-      <Joint position={[-.5,1.76,0]} radius={.2}/><Joint position={[.5,1.76,0]} radius={.2}/>
-      <Box position={[0,2.45,-.42]} scale={[.88,.95,.48]} color={C.dark}/>
-      <Box position={[-.5,2.46,-.43]} scale={[.16,.78,.5]} color={C.safety}/><Box position={[.5,2.46,-.43]} scale={[.16,.78,.5]} color={C.safety}/>
-    </Part>
-    <Part threshold={18} assembly={assembly} target={[0,0,0]} exploded={exploded} spread={[0,-.8,.25]}>
-      <LegAssembly side="L" motion={motion}/><LegAssembly side="R" motion={motion}/>
-      <Box position={[0,1.78,0]} scale={[1.18,.3,.72]} color={C.dark}/>
-    </Part>
-    <Part threshold={36} assembly={assembly} target={[0,0,0]} exploded={exploded} spread={[0,.35,-.7]}>
-      <Box position={[0,2.58,0]} scale={[1.5,1.18,.82]} color={view==='internal'?C.frame:C.steel}/>
-      <Box position={[0,2.62,.43]} scale={[1.12,.7,.12]} color={view==='internal'?C.dark:C.edge}/>
-      <Box position={[0,2.65,.51]} scale={[.48,.08,.025]} color={C.glow}/>
-      <Box position={[-.66,2.98,.2]} scale={[.22,.24,.42]} color={C.safety}/><Box position={[.66,2.98,.2]} scale={[.22,.24,.42]} color={C.safety}/>
-      <Actuator a={[-.48,2.2,-.38]} b={[-.48,2.9,-.38]}/><Actuator a={[.48,2.2,-.38]} b={[.48,2.9,-.38]}/>
-    </Part>
-    <Part threshold={53} assembly={assembly} target={[0,0,0]} exploded={exploded} spread={[-1.05,.1,0]}><ArmAssembly side="L" tool={tool} motion={motion}/><ArmAssembly side="R" tool={tool} motion={motion}/></Part>
-    <Part threshold={70} assembly={assembly} target={[0,0,0]} exploded={exploded} spread={[0,1.15,0]}>
-      <group position={[0,3.55,.04]}><mesh castShadow><cylinderGeometry args={[.36,.43,.48,10]}/><meshStandardMaterial color={C.dark} metalness={.65}/></mesh><Box position={[0,-.02,.35]} scale={[.62,.18,.16]} color={C.steel}/><Box position={[0,0,.44]} scale={[.4,.045,.025]} color={C.glow}/><Box position={[-.4,-.04,0]} scale={[.15,.34,.28]} color={C.safety}/><Box position={[.4,-.04,0]} scale={[.15,.34,.28]} color={C.safety}/></group>
-    </Part>
-    <Part threshold={84} assembly={assembly} target={[0,0,0]} exploded={exploded} spread={[1.1,.25,.2]}>
-      <Box position={[-.68,2.75,.28]} scale={[.18,.62,.58]} color={C.edge}/><Box position={[.68,2.75,.28]} scale={[.18,.62,.58]} color={C.edge}/>
-      <Box position={[-.48,1.12,.22]} scale={[.18,.58,.48]} color={C.steel}/><Box position={[.48,1.12,.22]} scale={[.18,.58,.48]} color={C.steel}/>
-    </Part>
-    {view==='internal'&&<group><Actuator a={[-.48,2.2,-.46]} b={[-.48,2.95,-.46]} radius={.08}/><Actuator a={[.48,2.2,-.46]} b={[.48,2.95,-.46]} radius={.08}/><Rod a={[-.48,1.6,-.35]} b={[-.48,.72,-.35]} radius={.075} color={C.glow}/><Rod a={[.48,1.6,-.35]} b={[.48,.72,-.35]} radius={.075} color={C.glow}/></group>}
-  </group>;
-}
-function Site({onTask,task}) {
-  return <group>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.16,0]} receiveShadow><planeGeometry args={[60,60]}/><meshStandardMaterial color="#343b39" roughness={.94}/></mesh>
-    <Grid position={[0,-.145,0]} args={[36,36]} cellSize={1} cellThickness={.5} cellColor="#64716b" sectionSize={5} sectionThickness={1} sectionColor="#a1a99e" fadeDistance={28} infiniteGrid/>
-    <Box position={[-4,.28,-1.8]} scale={[1.8,.55,1.2]} color="#6a6251"/><Box position={[-4,.68,-1.8]} scale={[1.65,.22,1.08]} color="#a69a7c"/>
-    <Box position={[3.8,.45,-2.8]} scale={[1.25,.9,1.1]} color="#555d59"/><Box position={[3.8,.95,-2.8]} scale={[1.3,.12,1.15]} color={C.safety}/>
-    {[[-4.8,0,-4],[-3.2,0,-4],[3.2,0,-4],[4.8,0,-4]].map(([x,y,z],i)=><group key={i}><Rod a={[x,0,z]} b={[x,4.2,z]} radius={.055}/><Rod a={[x,2.1,z]} b={[x+.8,2.1,z]} radius={.035}/></group>)}
-    <Rod a={[-4.8,4.2,-4]} b={[-3.2,4.2,-4]} radius={.06}/><Rod a={[3.2,4.2,-4]} b={[4.8,4.2,-4]} radius={.06}/>
-    <group position={[-4,.04,-1.8]} onClick={()=>onTask('material')}><mesh><boxGeometry args={[2,.08,1.5]}/><meshBasicMaterial transparent opacity={0}/></mesh><mesh position={[0,.12,.8]}><torusGeometry args={[.55,.035,8,32]}/><meshBasicMaterial color={task==='material'?C.safety:'#9bd4c2'}/></mesh></group>
-    <group position={[3.8,.08,-2.8]} onClick={()=>onTask('demolition')}><mesh><boxGeometry args={[1.5,1.1,1.3]}/><meshBasicMaterial transparent opacity={0}/></mesh><mesh position={[0,.7,.75]}><torusGeometry args={[.52,.035,8,32]}/><meshBasicMaterial color={task==='demolition'?C.safety:'#9bd4c2'}/></mesh></group>
-    <group position={[0,.02,-5]} onClick={()=>onTask('drilling')}><mesh><boxGeometry args={[1.4,.1,.8]}/><meshBasicMaterial transparent opacity={0}/></mesh><mesh position={[0,.15,.5]}><torusGeometry args={[.42,.035,8,32]}/><meshBasicMaterial color={task==='drilling'?C.safety:'#9bd4c2'}/></mesh></group>
-  </group>;
-}
-function Lights(){return <><ambientLight intensity={.72}/><hemisphereLight args={['#d8e0d9','#252b2a',1.1]}/><directionalLight position={[5,9,6]} intensity={2.1} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024}/><spotLight position={[-6,8,2]} angle={.45} penumbra={.8} intensity={38} color="#a9c8bd"/></>;}
-function CameraRig(){const controls=useRef();useEffect(()=>{const reset=()=>{if(controls.current){controls.current.target.set(0,1.7,0);controls.current.object.position.set(7,5.2,9);controls.current.update();}};window.addEventListener('forge-reset-camera',reset);return()=>window.removeEventListener('forge-reset-camera',reset);},[]);return <><PerspectiveCamera makeDefault position={[7,5.2,9]} fov={42}/><OrbitControls ref={controls} target={[0,1.7,0]} minDistance={4.5} maxDistance={18} maxPolarAngle={Math.PI/2.02} enableDamping dampingFactor={.07}/></>;}
-export default function ForgeScene({motion,view,tool,assembly,site,onTask,task}) {
-  return <Canvas shadows dpr={[1,1.35]} gl={{antialias:true,powerPreference:'low-power'}}><color attach="background" args={['#aeb8b1']}/><fog attach="fog" args={['#aeb8b1',14,28]}/><Lights/><CameraRig/>{site&&<Site onTask={onTask} task={task}/>}<Suit motion={motion} view={view} tool={tool} assembly={assembly}/><ContactShadows position={[0,-.14,0]} opacity={.42} scale={12} blur={2.5} far={5}/></Canvas>;
+function EnvironmentLights(){return <><ambientLight intensity={.75}/><hemisphereLight args={['#dce7df','#202a27',1.1]}/><directionalLight position={[4,10,6]} intensity={2.2} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024}/><pointLight position={[0,4,-4]} intensity={18} color="#e9a35f" distance={15}/></>}
+export default function ForgeScene({onMessage,onExit}){const player=useRef({x:0,z:0});const [,refresh]=useState(0);return <Canvas shadows dpr={[1,1.35]} gl={{antialias:false,powerPreference:'low-power',alpha:false}} camera={{position:[8,5,10],fov:48}}><color attach="background" args={['#202a27']}/><fog attach="fog" args={['#202a27',18,34]}/><EnvironmentLights/><SceneDriver player={player} onMessage={onMessage} onExit={onExit}/></Canvas>}
+function SceneDriver({player,onMessage,onExit}){const keys=useRef({});const suit=useRef();const orbit=useRef();const [tool,setTool]=useState('grip'),[onFoot,setOnFoot]=useState(false),[held,setHeld]=useState(false),[crate,setCrate]=useState(0);const [near,setNear]=useState(false);const pos=useRef({x:0,z:0});const [pulse,setPulse]=useState(0);
+ useEffect(()=>{const kd=e=>{const k=e.key.toLowerCase();if(['w','a','s','d','shift','e','x','1','2','3'].includes(k)){if(e.target?.tagName!=='INPUT')e.preventDefault();keys.current[k]=true;}};const ku=e=>{keys.current[e.key.toLowerCase()]=false};const clear=()=>keys.current={};window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);window.addEventListener('blur',clear);return()=>{window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('blur',clear)}},[]);
+ const loads=[[-4,-1.5],[3,-3],[4,-3]];
+ useFrame((state,dt)=>{const k=keys.current;let x=(k.d?1:0)-(k.a?1:0),z=(k.s?1:0)-(k.w?1:0);if(x||z){const len=Math.hypot(x,z);x/=len;z/=len;const v=(onFoot?2.6:5.1)*(k.shift?1.8:1);pos.current.x=THREE.MathUtils.clamp(pos.current.x+x*v*dt,-5.2,5.2);pos.current.z=THREE.MathUtils.clamp(pos.current.z+z*v*dt,-4.5,5.5);if(suit.current)suit.current.rotation.y=Math.atan2(x,z);}
+ if(suit.current){suit.current.position.x=pos.current.x;suit.current.position.z=pos.current.z;suit.current.visible=!onFoot;}
+ if(orbit.current){const target=new THREE.Vector3(pos.current.x,1.6,pos.current.z);const delta=target.sub(orbit.current.target);orbit.current.target.add(delta.multiplyScalar(1-Math.exp(-dt*4)));state.camera.position.add(delta);}
+ const d=loads.map(q=>Math.hypot(pos.current.x-q[0],pos.current.z-q[1]));setNear(d.some(v=>v<3.4));
+ if(k.e){k.e=false;if(held){setHeld(false);onMessage('LOAD RELEASED');}else{const idx=d.indexOf(Math.min(...d));if(d[idx]<3.4){setCrate(idx);setHeld(true);onMessage('LOAD SECURED · READY TO CARRY');}else onMessage('MOVE CLOSER TO A LOAD');}}
+ if(k.x){k.x=false;setOnFoot(v=>!v);onExit(!onFoot);onMessage(onFoot?'EXOSUIT LINK RESTORED':'OPERATOR EGRESS · SUIT PARKED');}
+ if(k['1']){k['1']=false;setTool('grip');onMessage('MANIPULATOR MODULE');}if(k['2']){k['2']=false;setTool('breaker');onMessage('BREAKER MODULE');}if(k['3']){k['3']=false;setTool('drill');onMessage('CORE DRILL MODULE');}
+ });
+ return <><group ref={suit}><Suit tool={tool}/></group>{onFoot&&<group position={[pos.current.x,0,pos.current.z]}><Operator onFoot/></group>}<Environment onPick={()=>{if(!held){setHeld(true);setCrate(1);onMessage('LOAD SECURED');}}}/>{loads.map((p,i)=><group key={i} position={held&&crate===i?[pos.current.x+.8,.95,pos.current.z+.8]:[p[0],0,p[1]]} onClick={()=>{if(!held){setCrate(i);setHeld(true);onMessage('LOAD SECURED · READY TO CARRY');}}} visible={!held||crate!==i}><Crate position={[0,0,0]} color={i===0?C.yellow:i===1?'#b97a4c':'#9eaa9b'}/></group>)}{held&&<group position={[pos.current.x+.8,.95,pos.current.z+.8]}><Crate position={[0,0,0]} color={C.yellow}/></group>}<PerspectiveCamera makeDefault position={[8,5,10]} fov={48}/><OrbitControls ref={orbit} target={[0,1.6,0]} enableDamping dampingFactor={.09} minDistance={5} maxDistance={16} maxPolarAngle={Math.PI/2.05}/><EnvironmentLights/><ContactShadows position={[0,-.12,0]} opacity={.35} scale={18} blur={2.8} far={6}/></>
 }
