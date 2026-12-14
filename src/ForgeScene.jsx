@@ -8,16 +8,16 @@ const C = { steel:'#596363', dark:'#20292a', edge:'#89918a', safety:'#d77a36', g
 function Box({ position=[0,0,0], scale=[1,1,1], color=C.steel, rotation=[0,0,0] }) {
   return <mesh position={position} scale={scale} rotation={rotation} castShadow receiveShadow><boxGeometry/><meshStandardMaterial color={color} roughness={0.68} metalness={0.42}/></mesh>;
 }
-function Joint({ position, radius=.15 }) {
+function Joint({ position, radius={.15} }) {
   return <group position={position}><mesh castShadow><sphereGeometry args={[radius,16,12]}/><meshStandardMaterial color={C.dark} metalness={.78} roughness={.3}/></mesh><mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[radius*.72,.035,8,18]}/><meshStandardMaterial color={C.safety} metalness={.65}/></mesh></group>;
 }
-function Rod({ a,b,radius=.04,color='#aab2a9' }) {
+function Rod({ a,b,radius={.04},color='#aab2a9' }) {
   const d = new THREE.Vector3(...b).sub(new THREE.Vector3(...a));
   const ref = useRef();
   useEffect(()=>{ if(ref.current){ref.current.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);ref.current.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());}},[]);
   return <mesh ref={ref} castShadow><cylinderGeometry args={[radius,radius,d.length(),10]}/><meshStandardMaterial color={color} metalness={.82} roughness={.28}/></mesh>;
 }
-function Actuator({ a,b,radius=.075 }) {
+function Actuator({ a,b,radius={.075} }) {
   return <group><Rod a={a} b={b} radius={radius} color={C.dark}/><Rod a={a.map((v,i)=>v+(b[i]-v)*.22)} b={a.map((v,i)=>v+(b[i]-v)*.78)} radius={radius*.52} color={C.edge}/><Joint position={a} radius={radius*1.25}/><Joint position={b} radius={radius*1.25}/></group>;
 }
 function Part({ children, target, threshold, assembly, exploded=false, spread=[0,0,0] }) {
@@ -36,10 +36,10 @@ function Operator() {
     <mesh position={[0,2.05,0]} castShadow><capsuleGeometry args={[.24,.78,5,10]}/><meshStandardMaterial color={C.operator} roughness={.9}/></mesh>
     <mesh position={[0,2.68,.02]} castShadow><sphereGeometry args={[.22,16,12]}/><meshStandardMaterial color={C.operator}/></mesh>
     <Box position={[0,2.08,.23]} scale={[.32,.38,.035]} color="#34413d"/>
-    <Rod a={[-.12,1.72,.02]} b={[-.15,1.12,.08]} radius=.095 color="#35413d"/>
-    <Rod a={[.12,1.72,.02]} b={[.15,1.12,.08]} radius=.095 color="#35413d"/>
-    <Rod a={[-.13,2.34,0]} b={[-.36,1.95,.08]} radius=.075 color={C.operator}/>
-    <Rod a={[.13,2.34,0]} b={[.36,1.95,.08]} radius=.075 color={C.operator}/>
+    <Rod a={[-.12,1.72,.02]} b={[-.15,1.12,.08]} radius={.095} color="#35413d"/>
+    <Rod a={[.12,1.72,.02]} b={[.15,1.12,.08]} radius={.095} color="#35413d"/>
+    <Rod a={[-.13,2.34,0]} b={[-.36,1.95,.08]} radius={.075} color={C.operator}/>
+    <Rod a={[.13,2.34,0]} b={[.36,1.95,.08]} radius={.075} color={C.operator}/>
     <Box position={[-.15,.72,.08]} scale={[.2,.12,.36]} color="#27332f"/><Box position={[.15,.72,.08]} scale={[.2,.12,.36]} color="#27332f"/>
   </group>;
 }
