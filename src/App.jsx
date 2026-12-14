@@ -8,7 +8,7 @@ export default function App(){
  const touch=(key)=>({onPointerDown:e=>{e.preventDefault();window.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}))},onPointerUp:e=>{e.preventDefault();window.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}))},onPointerLeave:e=>window.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}))});
  return <main className="forge-app">
  <header className="forge-top"><div className="forge-brand"><span className="forge-symbol">F</span><span>FORGE <small>FIELD SYSTEMS</small></span></div><div className="top-state"><i/> LIVE SIMULATION <b>/</b> BAY 07</div><button className="top-help" onClick={()=>setHelp(v=>!v)}><Info size={15}/> GUIDE</button></header>
- <section className="game-view"><ForgeScene onMessage={setMessage} onExit={setOnFoot}/>
+ <section className="game-view"><ForgeScene onMessage={setMessage} onExit={setOnFoot} onTool={setTool}/>
  <div className="hud-left"><span className="hud-kicker">INDUSTRIAL TEST FACILITY</span><strong>SECTOR 07 <em>·</em> LOAD HANDLING</strong><span className="hud-coord">POSITION / LIVE TRACKING</span></div>
  <div className="hud-right"><span className="hud-kicker">UNIT STATUS</span><strong>{onFoot?'OPERATOR OUTSIDE':'EXOSUIT LINKED'}</strong><span className="status-line"><i/> {onFoot?'SUIT PARKED':'ALL SYSTEMS NOMINAL'}</span></div>
  <div className="crosshair"><span/></div>
